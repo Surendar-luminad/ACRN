@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ACRN Classifier — Dashboard · Batch Import · Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "tertiary-container": "#c25300",
+          "glass-surface": "rgba(255, 255, 255, 0.62)",
+          "secondary": "#4a47d2",
+          "on-secondary-fixed": "#0c006b",
+          "inverse-surface": "#303032",
+          "on-background": "#1b1b1d",
+          "confidence-med": "#ff9500",
+          "slate-ink": "#1d1d1f",
+          "secondary-fixed": "#e2dfff",
+          "primary-fixed": "#d6e3ff",
+          "on-secondary": "#ffffff",
+          "inverse-primary": "#aac7ff",
+          "primary-fixed-dim": "#aac7ff",
+          "on-tertiary": "#ffffff",
+          "on-error-container": "#93000a",
+          "surface-variant": "#e4e2e4",
+          "outline": "#717786",
+          "tertiary": "#9a4100",
+          "on-tertiary-fixed-variant": "#793100",
+          "glass-stroke": "rgba(255, 255, 255, 0.55)",
+          "surface-container-low": "#f6f3f5",
+          "on-secondary-fixed-variant": "#332dbc",
+          "confidence-low": "#ff3b30",
+          "primary": "#005ab3",
+          "on-surface-variant": "#414754",
+          "confidence-high": "#30d158",
+          "on-surface": "#1b1b1d",
+          "surface-dim": "#dcd9dc",
+          "tertiary-fixed": "#ffdbcb",
+          "surface-container-high": "#eae7ea",
+          "action-blue": "#0a84ff",
+          "on-error": "#ffffff",
+          "secondary-fixed-dim": "#c2c1ff",
+          "on-primary-fixed": "#001b3e",
+          "surface-container-highest": "#e4e2e4",
+          "background": "#fcf8fb",
+          "surface-container": "#f0edef",
+          "on-tertiary-container": "#fffbff",
+          "surface": "#fcf8fb",
+          "on-primary-fixed-variant": "#00468d",
+          "on-secondary-container": "#fffbff",
+          "on-primary": "#ffffff",
+          "on-tertiary-fixed": "#341100",
+          "tertiary-fixed-dim": "#ffb691",
+          "error-container": "#ffdad6",
+          "surface-tint": "#005db8",
+          "surface-container-lowest": "#ffffff",
+          "primary-container": "#0073e0",
+          "error": "#ba1a1a",
+          "surface-bright": "#fcf8fb",
+          "on-primary-container": "#fefcff",
+          "inverse-on-surface": "#f3f0f2",
+          "secondary-container": "#6462ec",
+          "outline-variant": "#c0c6d6",
+          "paper-bg": "#eef1f6"
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: {
+          "root-padding": "14px", "panel-gap": "12px",
+          "container-padding-x": "22px", "component-gap-md": "12px",
+          "component-gap-sm": "8px", "container-padding-y": "16px"
+        },
+        fontFamily: {
+          sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+          "headline-lg": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "stamp-sub": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "meta-label": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "body-dense": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "stamp-main": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "button-label": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "docket-data": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "headline-md": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+          "reasoning-mono": ["Inter", "system-ui", "-apple-system", "sans-serif"]
+        },
+        fontSize: {
+          "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.03em", fontWeight: "700" }],
+          "stamp-sub": ["7.5px", { lineHeight: "8px", letterSpacing: "0.12em", fontWeight: "400" }],
+          "meta-label": ["10.5px", { lineHeight: "14px", letterSpacing: "0.1em", fontWeight: "600" }],
+          "body-dense": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+          "stamp-main": ["12px", { lineHeight: "12px", letterSpacing: "0.03em", fontWeight: "700" }],
+          "button-label": ["13px", { lineHeight: "16px", fontWeight: "500" }],
+          "docket-data": ["11.5px", { lineHeight: "14px", letterSpacing: "0.03em", fontWeight: "500" }],
+          "headline-md": ["20px", { lineHeight: "24px", letterSpacing: "-0.02em", fontWeight: "700" }],
+          "reasoning-mono": ["12.5px", { lineHeight: "18px", fontWeight: "400" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #fcf8fb;
+    background-image:
+      radial-gradient(circle at 15% 50%, rgba(0, 90, 179, 0.05), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(74, 71, 210, 0.05), transparent 25%);
+    background-attachment: fixed;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin { animation: spin 0.9s linear infinite; display: inline-block; }
+  .glass-panel {
+    background-color: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+  }
+  .drag-active { border-color: #0a84ff !important; background: rgba(10,132,255,0.06) !important; }
+  .active-rail-item { border-left: 3px solid #4a47d2 !important; background-color: #c2c1ff !important; }
+  .no-transition { transition: none !important; }
+  .mesh-bg {
+    background-image:
+      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%),
+      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+    background-color: var(--surface);
+    opacity: 0.05;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .tab-btn { border-bottom: 2px solid transparent; }
+  .tab-btn.active { color: #005ab3; border-bottom-color: #005ab3; }
+  .tab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Enhanced Reasoning Formatting */
+  .acrn-reasoning {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #1d1d1f;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    backdrop-filter: blur(12px);
+  }
+  .acrn-reasoning p { margin: 0 0 10px 0; }
+  .acrn-reasoning p:last-child { margin-bottom: 0; }
+  .acrn-reasoning h1, .acrn-reasoning h2, .acrn-reasoning h3, .acrn-reasoning h4 {
+    color: #005ab3;
+    font-weight: 700;
+    margin: 14px 0 6px 0;
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid rgba(0, 90, 179, 0.1);
+    padding-bottom: 3px;
+  }
+  .acrn-reasoning h1:first-child, .acrn-reasoning h2:first-child, .acrn-reasoning h3:first-child, .acrn-reasoning h4:first-child { margin-top: 0; }
+  .acrn-reasoning ul { list-style-type: disc; padding-left: 20px; margin: 6px 0 12px 0; }
+  .acrn-reasoning ol { list-style-type: decimal; padding-left: 20px; margin: 6px 0 12px 0; }
+  .acrn-reasoning li { margin-bottom: 5px; padding-left: 2px; }
+  .acrn-reasoning strong { color: #1d1d1f; font-weight: 600; }
+  .acrn-reasoning code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    background: rgba(0, 90, 179, 0.08);
+    color: #00468d;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 90, 179, 0.15);
+    font-weight: 500;
+  }
+  .acrn-reasoning blockquote {
+    border-left: 3px solid #005ab3;
+    padding-left: 12px;
+    margin: 8px 0;
+    color: #414754;
+    font-style: italic;
+  }
+</style>
+</head>
+<body class="text-on-surface antialiased min-h-screen flex flex-col pt-16">
+
+<!-- ===================== TopNavBar ===================== -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-root-padding h-16 bg-glass-surface backdrop-blur-xl border-b border-glass-stroke shadow-sm" style="background-color:rgba(255,255,255,0.62);border-color:rgba(255,255,255,0.55);">
+  <div class="flex items-center gap-6">
+    <div class="font-headline-md text-headline-md font-bold text-slate-ink">ACRN Classifier</div>
+    <nav class="hidden md:flex gap-4 h-full items-end pb-1">
+      <button class="tab-btn font-button-label text-button-label text-on-surface-variant hover:text-primary transition-colors pb-1" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn font-button-label text-button-label text-primary pb-1" data-tab="batch">Batch Import</button>
+      <button class="tab-btn font-button-label text-button-label text-on-surface-variant hover:text-primary transition-colors pb-1" data-tab="workspace">Workspace</button>
+      <button class="tab-btn font-button-label text-button-label text-on-surface-variant pb-1" disabled title="Coming soon">Settings</button>
+    </nav>
+  </div>
+  <div class="flex items-center gap-component-gap-md">
+    <div class="relative hidden lg:flex items-center">
+      <span class="material-symbols-outlined absolute left-2 text-outline-variant text-sm">search</span>
+      <input id="header-search" class="pl-8 pr-3 py-1.5 rounded-lg border border-glass-stroke bg-surface-container-lowest text-reasoning-mono font-reasoning-mono text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64" placeholder="Search case files..." type="text" style="border-color:rgba(255,255,255,0.55);"/>
+    </div>
+    <button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center" id="btn-clear-cache" title="Clear classification cache">
+      <span class="material-symbols-outlined">refresh</span>
+    </button>
+    <button id="btn-process-all" class="font-button-label text-button-label px-3 py-1.5 rounded-DEFAULT bg-action-blue text-on-primary shadow-sm hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+      Process All
+    </button>
+    <button data-tab="workspace" id="btn-go-workspace" class="font-button-label text-button-label px-3 py-1.5 rounded-DEFAULT border border-glass-stroke bg-glass-surface hover:bg-surface-variant transition-colors text-on-surface flex items-center gap-1" style="border-color:rgba(255,255,255,0.55);">
+      Open Workspace →
+    </button>
+    <button id="btn-download" class="font-button-label text-button-label px-3 py-1.5 rounded-DEFAULT border border-glass-stroke bg-glass-surface hover:bg-surface-variant transition-colors text-on-surface disabled:opacity-40 disabled:cursor-not-allowed" disabled style="border-color:rgba(255,255,255,0.55);">
+      Export JSON
+    </button>
+  </div>
+</header>
+
+<!-- ===================== DASHBOARD VIEW ===================== -->
+<main id="view-dashboard" class="hidden flex-grow flex flex-col p-root-padding gap-panel-gap w-full max-w-7xl mx-auto">
+  <div class="mesh-bg"></div>
+
+  <!-- Header Section -->
+  <header class="flex justify-between items-end pb-2 border-b border-glass-stroke">
+    <div>
+      <h1 class="font-headline-lg text-headline-lg text-slate-ink">Case Analytics Overview</h1>
+      <p class="font-reasoning-mono text-reasoning-mono text-on-surface-variant mt-1">Real-time metrics for the current case processing queue.</p>
+    </div>
+    <button id="btn-export-report" class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-lowest border border-glass-stroke rounded shadow-sm hover:bg-surface-container-low transition-colors font-button-label text-button-label text-primary">
+      <span class="material-symbols-outlined text-sm">download</span> Export Report
+    </button>
+  </header>
+
+  <!-- Top Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-panel-gap" id="dashboard-stats">
+    <div class="bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl p-container-padding-y shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-primary-fixed transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary-fixed/30 rounded-full blur-xl group-hover:bg-primary-fixed/50 transition-all"></div>
+      <div class="flex justify-between items-start mb-4">
+        <span class="font-meta-label text-meta-label text-outline uppercase tracking-wider">Total Documents</span>
+        <span class="material-symbols-outlined text-primary text-xl">description</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-headline-lg text-4xl font-bold text-slate-ink" id="dash-total">0</span>
+        <span class="font-docket-data text-docket-data text-confidence-high flex items-center"><span class="material-symbols-outlined text-sm">trending_up</span> loaded in session</span>
+      </div>
+    </div>
+    <div class="bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl p-container-padding-y shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-secondary-fixed transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-fixed/30 rounded-full blur-xl group-hover:bg-secondary-fixed/50 transition-all"></div>
+      <div class="flex justify-between items-start mb-4">
+        <span class="font-meta-label text-meta-label text-outline uppercase tracking-wider">Processing Status</span>
+        <span class="material-symbols-outlined text-secondary text-xl">memory</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-headline-lg text-4xl font-bold text-slate-ink" id="dash-pct">0%</span>
+        <span class="font-docket-data text-docket-data text-on-surface-variant" id="dash-pct-sub">Classified</span>
+      </div>
+      <div class="w-full bg-surface-variant h-1.5 rounded-full mt-3 overflow-hidden">
+        <div class="bg-secondary h-full rounded-full transition-all duration-500 relative overflow-hidden" id="dash-pct-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl p-container-padding-y shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-confidence-high transition-colors">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-confidence-high/10 rounded-full blur-xl group-hover:bg-confidence-high/20 transition-all"></div>
+      <div class="flex justify-between items-start mb-4">
+        <span class="font-meta-label text-meta-label text-outline uppercase tracking-wider">High Confidence Matches</span>
+        <span class="material-symbols-outlined text-confidence-high text-xl">verified</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="font-headline-lg text-4xl font-bold text-slate-ink" id="dash-high">0</span>
+        <span class="font-docket-data text-docket-data text-outline" id="dash-high-sub">items ≥ 85%</span>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <span class="px-2 py-0.5 rounded-full bg-confidence-high/20 border border-confidence-high text-confidence-high font-stamp-sub text-stamp-sub">AUTO-ACCEPTED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complex Layout Area -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-panel-gap mt-4">
+    <!-- Legal Code Distribution (Bento Large) -->
+    <div class="lg:col-span-2 bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl shadow-sm flex flex-col min-h-[360px]">
+      <div class="p-container-padding-y border-b border-glass-stroke/50 flex justify-between items-center">
+        <h3 class="font-button-label text-button-label font-bold text-slate-ink">Legal Code Distribution</h3>
+      </div>
+      <div class="flex-1 p-container-padding-y relative flex items-center justify-center gap-8 flex-wrap" id="dash-codes">
+        <div class="text-center py-10 text-on-surface-variant font-body-dense text-body-dense">Classify documents to populate the code distribution.</div>
+      </div>
+    </div>
+    <!-- Confidence Distribution (Bento Small Vertical) -->
+    <div class="bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl shadow-sm flex flex-col min-h-[360px]">
+      <div class="p-container-padding-y border-b border-glass-stroke/50 flex justify-between items-center">
+        <h3 class="font-button-label text-button-label font-bold text-slate-ink">Confidence Distribution</h3>
+        <span class="material-symbols-outlined text-outline text-sm" title="Distribution of prediction certainty">info</span>
+      </div>
+      <div class="flex-1 p-4 flex flex-col gap-3" id="dash-confidence">
+        <div class="flex items-center justify-between font-meta-label text-meta-label text-confidence-high"><span>HIGH</span><span id="dash-conf-high-cnt">0</span></div>
+        <div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-confidence-high rounded-full transition-all duration-500" id="dash-conf-high-bar" style="width:0%"></div></div>
+        <div class="flex items-center justify-between font-meta-label text-meta-label text-confidence-med"><span>MEDIUM</span><span id="dash-conf-med-cnt">0</span></div>
+        <div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-confidence-med rounded-full transition-all duration-500" id="dash-conf-med-bar" style="width:0%"></div></div>
+        <div class="flex items-center justify-between font-meta-label text-meta-label text-confidence-low"><span>LOW</span><span id="dash-conf-low-cnt">0</span></div>
+        <div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-confidence-low rounded-full transition-all duration-500" id="dash-conf-low-bar" style="width:0%"></div></div>
+        <div class="mt-2 pt-3 border-t border-glass-stroke/50">
+          <div class="font-meta-label text-meta-label text-outline uppercase tracking-wider mb-2">Backend Cache (server)</div>
+          <div class="flex justify-between font-docket-data text-docket-data text-on-surface-variant">
+            <span>Cached classifications</span><span id="dash-cache-entries">—</span>
+          </div>
+          <div class="flex justify-between font-docket-data text-docket-data text-on-surface-variant">
+            <span>Top cached code</span><span id="dash-cache-top">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Processing Log (Table style) -->
+  <div class="bg-glass-surface backdrop-blur-xl border border-glass-stroke rounded-xl shadow-sm mt-4 overflow-hidden">
+    <div class="p-container-padding-y px-4 border-b border-glass-stroke/50 bg-surface-container-lowest/50 flex justify-between items-center">
+      <h3 class="font-button-label text-button-label font-bold text-slate-ink">Recent Classifications</h3>
+      <button class="font-meta-label text-meta-label text-primary hover:underline" data-tab="workspace">Open Workspace</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-glass-stroke">
+            <th class="font-meta-label text-meta-label text-outline p-3 font-normal">DOC ID</th>
+            <th class="font-meta-label text-meta-label text-outline p-3 font-normal">SOURCE FILE</th>
+            <th class="font-meta-label text-meta-label text-outline p-3 font-normal">PREDICTED CLASS</th>
+            <th class="font-meta-label text-meta-label text-outline p-3 font-normal">CONFIDENCE</th>
+            <th class="font-meta-label text-meta-label text-outline p-3 font-normal text-right">ACTION</th>
+          </tr>
+        </thead>
+        <tbody class="font-docket-data text-docket-data" id="dash-recent-tbody">
+          <tr><td colspan="5" class="p-6 text-center text-on-surface-variant">No classifications yet — upload and process files in the Batch Import tab.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<!-- ===================== BATCH IMPORT VIEW ===================== -->
+<main id="view-batch" class="hidden flex-grow flex flex-col p-root-padding gap-panel-gap w-full max-w-7xl mx-auto">
+  <!-- Header Section -->
+  <div class="flex justify-between items-end mb-4">
+    <div>
+      <h1 class="font-headline-lg text-headline-lg text-slate-ink mb-1">Batch Import &amp; Case Setup</h1>
+      <p class="font-body-dense text-body-dense text-on-surface-variant">Upload raw dockets, evidence files, and metadata for automated classification.</p>
+    </div>
+    <div id="progress-stats" class="hidden flex items-center gap-4 text-sm font-reasoning-mono text-reasoning-mono text-on-surface-variant">
+      <span id="stat-done" class="text-confidence-high"></span>
+      <span id="stat-pending"></span>
+      <span id="stat-error" class="text-confidence-low"></span>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div id="progress-bar-wrap" class="hidden h-1.5 w-full bg-surface-variant rounded-full overflow-hidden -mt-2 mb-1">
+    <div id="progress-bar-fill" class="h-full bg-action-blue rounded-full transition-all duration-500" style="width:0%">
+      <div class="h-full shimmer"></div>
+    </div>
+  </div>
+
+  <!-- Dropzone -->
+  <div id="dropzone"
+    class="glass-panel rounded-xl p-container-padding-y flex flex-col items-center justify-center border-2 border-dashed border-outline-variant hover:border-primary hover:bg-surface-container-low transition-colors duration-300 min-h-[220px] cursor-pointer group bg-slate-ink">
+    <div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center mb-4 group-hover:scale-105 transition-transform shadow-[0_0_20px_rgba(214,227,255,0.4)]">
+      <span class="material-symbols-outlined text-action-blue text-3xl" style="font-variation-settings:'FILL' 1">cloud_upload</span>
+    </div>
+    <h3 class="font-headline-md text-headline-md text-surface-container-lowest mb-2">Drag &amp; Drop Case Files Here</h3>
+    <p class="font-body-dense text-body-dense text-outline-variant mb-6 text-center max-w-md">Supports PDF, DOCX, HTML, and HTM. Once loaded, classify all files and open the Case Workspace to review results.</p>
+    <div class="flex gap-3">
+      <button id="btn-choose-files" class="font-button-label text-button-label px-4 py-2 rounded-lg bg-action-blue text-white shadow-sm hover:opacity-90 transition-opacity flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">folder_open</span> Open Case Folder
+      </button>
+      <button id="btn-choose-files-single" class="font-button-label text-button-label px-4 py-2 rounded-lg border border-glass-stroke bg-glass-surface hover:bg-surface-container-low transition-colors text-on-surface flex items-center gap-2" style="border-color:rgba(255,255,255,0.55);">
+        <span class="material-symbols-outlined text-sm">upload_file</span> Single Files
+      </button>
+    </div>
+    <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none" accept=".pdf,.docx,.html,.htm"/>
+    <input type="file" id="single-input" multiple style="display:none" accept=".pdf,.docx,.html,.htm"/>
+  </div>
+
+  <!-- Recent Imports Table -->
+  <div class="glass-panel rounded-xl overflow-hidden mt-panel-gap flex-grow">
+    <div class="px-container-padding-x py-container-padding-y border-b border-glass-stroke flex justify-between items-center bg-surface-container-low" style="border-color:rgba(255,255,255,0.55);">
+      <h2 class="font-button-label text-button-label text-slate-ink font-bold">Loaded Files</h2>
+      <div class="flex gap-2 items-center">
+        <span id="badge-count" class="font-meta-label text-meta-label bg-surface-variant text-on-surface-variant px-2 py-1 rounded-full hidden">0 files</span>
+        <button id="btn-clear-files" class="font-meta-label text-meta-label text-on-surface-variant hover:text-confidence-low transition-colors hidden">Clear all</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-glass-stroke bg-surface-container-lowest" style="border-color:rgba(255,255,255,0.55);">
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider">#</th>
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider">Filename</th>
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider">Type</th>
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider">Size</th>
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider">Status</th>
+            <th class="py-3 px-container-padding-x font-meta-label text-meta-label text-on-surface-variant uppercase tracking-wider text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="files-tbody" class="divide-y divide-glass-stroke">
+          <tr id="empty-row">
+            <td colspan="6" class="py-12 text-center font-body-dense text-body-dense text-on-surface-variant">
+              No files loaded yet. Drop files above or click "Open Case Folder".
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<!-- ===================== WORKSPACE VIEW ===================== -->
+<div id="view-workspace" class="hidden flex-1 flex p-root-padding gap-panel-gap overflow-hidden" style="height:calc(100vh - 64px)">
+
+  <!-- Left Sidebar: Exhibit Index -->
+  <aside id="aside-rail" class="w-72 flex-shrink-0 glass-panel rounded-lg flex flex-col overflow-hidden transition-all duration-200">
+    <div class="p-container-padding-y px-container-padding-x border-b bg-surface-container-low" style="border-color:rgba(255,255,255,0.55);">
+      <h2 class="font-headline-lg text-headline-lg">Exhibit Index</h2>
+      <p class="font-meta-label text-meta-label text-on-surface-variant mt-1" id="rail-count">No files loaded</p>
+      <div class="relative mt-component-gap-sm">
+        <span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        <input id="search-input" class="w-full pl-8 pr-3 py-1.5 rounded-lg border bg-surface/50 text-docket-data font-docket-data placeholder-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Search files…" type="text" style="border-color:rgba(255,255,255,0.55);"/>
+      </div>
+      <div class="flex gap-2 mt-component-gap-md flex-wrap" id="filter-chips">
+        <button class="filter-chip px-3 py-1 rounded-full text-xs font-medium border border-secondary/20 bg-secondary-fixed text-on-secondary-fixed" data-filter="all">All</button>
+        <button class="filter-chip px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-xs font-medium hover:bg-surface-dim transition-colors" data-filter="pending">Pending</button>
+        <button class="filter-chip px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-xs font-medium hover:bg-surface-dim transition-colors" data-filter="done">Done</button>
+        <button class="filter-chip px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-xs font-medium hover:bg-surface-dim transition-colors" data-filter="error">Error</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto" id="rail-list">
+      <div class="p-6 text-center font-body-dense text-body-dense text-on-surface-variant" id="rail-empty">
+        <span class="material-symbols-outlined text-3xl text-outline-variant block mb-2">inbox</span>
+        No files in queue.<br/>
+        <button data-tab="batch" class="text-action-blue hover:underline">Go to Batch Import →</button>
+      </div>
+    </div>
+    <div class="p-4 border-t" style="border-color:rgba(255,255,255,0.55);">
+      <button data-tab="batch" class="w-full flex items-center justify-center gap-2 py-2 rounded font-button-label text-button-label text-action-blue hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-sm">add</span> Import More Files
+      </button>
+    </div>
+  </aside>
+
+  <!-- Center: Source Document / Preview -->
+  <main id="main-preview" class="flex-1 glass-panel rounded-lg flex flex-col overflow-hidden relative transition-all duration-200">
+    <div class="p-container-padding-y px-container-padding-x border-b bg-surface-container-low flex justify-between items-center z-10" style="border-color:rgba(255,255,255,0.55);">
+      <div>
+        <h2 class="font-headline-md text-headline-md" id="preview-title">Source Document</h2>
+        <span class="font-meta-label text-meta-label text-on-surface-variant" id="preview-meta">Select a file from the index</span>
+      </div>
+      <div class="flex gap-2 items-center">
+        <button id="btn-classify-selected" class="font-button-label text-button-label px-3 py-1.5 rounded-DEFAULT bg-action-blue text-on-primary hover:opacity-90 transition-opacity text-sm disabled:opacity-40 disabled:cursor-not-allowed hidden" style="box-shadow:0 0 8px rgba(10,132,255,0.3);">
+          <span class="material-symbols-outlined text-sm align-middle">play_arrow</span> Classify
+        </button>
+        <button id="btn-classify-all" class="font-button-label text-button-label px-3 py-1.5 rounded-DEFAULT border hover:bg-surface-variant transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed" style="border-color:rgba(255,255,255,0.55);" disabled>
+          Process All
+        </button>
+      </div>
+    </div>
+    <!-- Preview area -->
+    <div class="flex-1 bg-paper-bg overflow-y-auto p-8 relative flex justify-center" id="preview-area">
+      <div class="flex flex-col items-center justify-center h-full text-center gap-4">
+        <span class="material-symbols-outlined text-5xl text-outline-variant">description</span>
+        <p class="font-body-dense text-body-dense text-on-surface-variant max-w-sm">Select a file from the Exhibit Index to preview it here and review its classification result.</p>
+        <button data-tab="batch" class="font-button-label text-button-label px-4 py-2 rounded-lg bg-action-blue text-white hover:opacity-90 transition-opacity shadow-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">upload_file</span> Import Files First
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Resizer Handle for Classification Panel -->
+  <div id="resizer-classify" class="w-2 hover:w-3 bg-transparent hover:bg-primary/20 cursor-col-resize flex items-center justify-center rounded transition-all group z-20 select-none" title="Drag to resize · Double-click to reset width">
+    <div class="w-1 h-8 bg-outline-variant/40 group-hover:bg-primary rounded-full transition-colors"></div>
+  </div>
+
+  <!-- Right Panel: Classification Result -->
+  <aside id="aside-classify" class="w-80 flex-shrink-0 glass-panel rounded-lg flex flex-col overflow-hidden transition-all duration-200" style="width:320px">
+    <div class="p-container-padding-y px-container-padding-x border-b bg-surface-container-low flex justify-between items-center" style="border-color:rgba(255,255,255,0.55);">
+      <div class="flex items-center gap-2">
+        <h2 class="font-headline-md text-headline-md">Classification</h2>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="btn-toggle-classify" class="p-1 rounded hover:bg-surface-variant text-on-surface-variant transition-colors flex items-center justify-center" title="Expand / Reset Classification Panel">
+          <span id="icon-toggle-classify" class="material-symbols-outlined text-sm">open_in_full</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-container-padding-y px-container-padding-x" id="classify-pane">
+      <div class="flex flex-col items-center justify-center h-full text-center gap-3 text-on-surface-variant">
+        <span class="material-symbols-outlined text-4xl text-outline-variant">gavel</span>
+        <p class="font-body-dense text-body-dense max-w-xs">Classification results will appear here after processing.</p>
+      </div>
+    </div>
+    <div class="p-container-padding-y px-container-padding-x border-t flex gap-2" style="border-color:rgba(255,255,255,0.55);">
+      <button id="btn-confirm" class="flex-1 font-button-label text-button-label py-2 rounded bg-confidence-high text-white hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed" disabled>Confirm</button>
+      <button id="btn-reject" class="flex-1 font-button-label text-button-label py-2 rounded bg-confidence-low text-white hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed" disabled>Reject</button>
+    </div>
+  </aside>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  const ACCEPTED_EXT = ["pdf", "docx", "html", "htm"];
+
+  // ---- shared state (single source of truth for all three tabs) ----
+  const state = {
+    files: [],       // {id, docketNo, file, name, ext, size, status, result, errorMsg, cached, base64, previewHtml}
+    selectedId: null,
+    filter: "all",
+    search: "",
+    processing: false,
+    classifyWidth: 320,
+    classifyExpanded: false,
+    confirmed: new Set(),
+    rejected: new Set(),
+    activeTab: "batch",
+  };
+
+  if (window.marked && typeof window.marked.setOptions === "function") {
+    window.marked.setOptions({ gfm: true, breaks: true });
+  }
+
+  // ---- helpers ----
+  function extOf(name) {
+    const parts = name.toLowerCase().split(".");
+    return parts.length > 1 ? parts[parts.length - 1] : "";
+  }
+
+  function fmtSize(bytes) {
+    if (!bytes || bytes === 0) return "—";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Rank -> color mapping for allocated codes (primary/secondary/tertiary/
+  // quaternary/quinary+), used to color-code chips in the rail, batch table,
+  // and workspace detail pane. Falls back to a neutral gray for unranked
+  // codes (older cached results without allocated_codes_detail).
+  const RANK_COLORS = {
+    primary:    "#005ab3", // primary blue — dispositive holding
+    secondary:  "#4a47d2", // secondary purple
+    tertiary:   "#ff9500", // tertiary orange
+    quaternary: "#9a4100", // quaternary brown
+  };
+  const RANK_FALLBACK_COLOR = "#717786"; // quinary+ / unranked — neutral gray
+
+  function rankColor(rank) {
+    return RANK_COLORS[(rank || "").toLowerCase()] || RANK_FALLBACK_COLOR;
+  }
+
+  function rankLabel(rank) {
+    return rank ? rank.toUpperCase() : "UNRANKED";
+  }
+
+  // Per-code confidence_score -> color (matches the overall confidence
+  // banding used elsewhere: >=90 high/green, 70-89 medium/orange, <70 low/red).
+  function codeConfColor(score) {
+    if (score == null) return "#717786";
+    if (score >= 90) return "#30d158";
+    if (score >= 70) return "#ff9500";
+    return "#ff3b30";
+  }
+
+  // Build the colored code chips for the "Allocated Legal Codes" panel.
+  // Uses the rich per-code detail (code/category/rank/rank_number/
+  // confidence_score/rationale) when available; falls back to plain
+  // uniform chips for older cached results that only have a flat
+  // allocated_codes: list[str].
+  function renderCodeChips(detail, flatCodes) {
+    if (detail && detail.length) {
+      const sorted = detail.slice().sort((a, b) =>
+        (a.rank_number ?? 99) - (b.rank_number ?? 99) ||
+        (b.confidence_score ?? 0) - (a.confidence_score ?? 0)
+      );
+      return sorted.map(item => {
+        const color = rankColor(item.rank);
+        const confColor = codeConfColor(item.confidence_score);
+        const score = item.confidence_score != null ? Math.round(item.confidence_score) : null;
+        const title = escHtml(item.rationale || "");
+        return `<span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-lg text-white text-sm font-bold shadow-sm"
+            style="background:${color}" title="${title}">
+          ${escHtml(item.code)}
+          <span class="font-meta-label text-meta-label px-1.5 py-0.5 rounded-full bg-black/20 uppercase" style="font-size:9px">${escHtml(rankLabel(item.rank))}</span>
+          ${score != null ? `<span class="font-meta-label text-meta-label px-1.5 py-0.5 rounded-full text-white" style="font-size:10px;background:${confColor}">${score}%</span>` : ""}
+        </span>`;
+      }).join("");
+    }
+    const codes = flatCodes || [];
+    if (!codes.length) return "";
+    return codes.map(c => `<span class="px-3 py-1.5 rounded-lg bg-primary text-white text-sm font-bold shadow-sm">${escHtml(c)}</span>`).join("");
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        const comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(new Error("Could not read file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderMarkdown(text) {
+    if (!text) return "";
+    if (window.marked && typeof window.marked.parse === "function") {
+      try { return window.marked.parse(text); } catch (e) {}
+    }
+    let html = escHtml(text);
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+    html = html.replace(/^### (.*$)/gim, '<h4>$1</h4>');
+    html = html.replace(/^## (.*$)/gim, '<h3>$1</h3>');
+    html = html.replace(/^# (.*$)/gim, '<h2>$1</h2>');
+    html = html.replace(/^\s*[\-\*]\s+(.*)$/gim, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
+    html = html.replace(/<\/ul>\s*<ul>/g, '');
+    html = html.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<li>$2</li>');
+    return html.split(/\n\n+/).map(p => {
+      const trimmed = p.trim();
+      if (!trimmed) return "";
+      if (trimmed.startsWith("<h") || trimmed.startsWith("<ul") || trimmed.startsWith("<ol")) return trimmed;
+      return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+    }).join("");
+  }
+
+  function base64ToBlobUrl(b64, mimeType) {
+    try {
+      const byteCharacters = atob(b64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType });
+      return URL.createObjectURL(blob);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // ---- persistence (sessionStorage, shared across tabs) ----
+  const STORE_B64_BUDGET = 2_000_000;
+
+  function buildSerializable(keepB64) {
+    return state.files.map(f => ({
+      id: f.id,
+      docketNo: f.docketNo,
+      name: f.name,
+      ext: f.ext,
+      size: f.size,
+      status: f.status,
+      result: f.result || null,
+      errorMsg: f.errorMsg || null,
+      cached: f.cached || false,
+      base64: keepB64 ? (f.base64 || null) : null,
+      previewHtml: f.previewHtml || null,
+    }));
+  }
+
+  let saveTimer = null;
+  function saveAppState() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persistAppState, 150);
+  }
+
+  function persistAppState() {
+    let keepB64 = true;
+    let total = 0;
+    for (const f of state.files) {
+      total += (f.base64 || "").length;
+      if (total > STORE_B64_BUDGET) { keepB64 = false; break; }
+    }
+    const payload = {
+      files: buildSerializable(keepB64),
+      selectedId: state.selectedId,
+      confirmed: Array.from(state.confirmed),
+      rejected: Array.from(state.rejected),
+    };
+    try {
+      sessionStorage.setItem("acrn_files", JSON.stringify(payload));
+    } catch (e) {
+      try {
+        payload.files = buildSerializable(false);
+        sessionStorage.setItem("acrn_files", JSON.stringify(payload));
+      } catch (e2) {}
+    }
+  }
+
+  function loadAppState() {
+    try {
+      const stored = sessionStorage.getItem("acrn_files");
+      if (!stored) return;
+      const data = JSON.parse(stored);
+      let list = Array.isArray(data) ? data : (Array.isArray(data.files) ? data.files : null);
+      if (!list) return;
+      state.files = list.map((f, i) => ({
+        id: f.id || `stored-${i}-${f.name}`,
+        docketNo: f.docketNo || String(i + 1).padStart(3, "0"),
+        file: null,
+        name: f.name,
+        ext: f.ext || extOf(f.name),
+        size: f.size || 0,
+        status: f.status || "pending",
+        result: f.result || null,
+        errorMsg: f.errorMsg || null,
+        cached: f.cached || false,
+        base64: f.base64 || null,
+        previewHtml: f.previewHtml || null,
+        previewUrl: null,
+      }));
+      const confStored = data.confirmed || sessionStorage.getItem("acrn_confirmed");
+      if (confStored) { try { state.confirmed = new Set(Array.isArray(confStored) ? confStored : JSON.parse(confStored)); } catch (e) {} }
+      const rejStored = data.rejected || sessionStorage.getItem("acrn_rejected");
+      if (rejStored) { try { state.rejected = new Set(Array.isArray(rejStored) ? rejStored : JSON.parse(rejStored)); } catch (e) {} }
+      if (data.selectedId && state.files.some(f => f.id === data.selectedId)) {
+        state.selectedId = data.selectedId;
+      } else if (state.files.length) {
+        state.selectedId = state.files[0].id;
+      }
+    } catch (e) {
+      console.warn("Could not load stored files:", e);
+    }
+  }
+
+  window.addEventListener("beforeunload", () => { clearTimeout(saveTimer); persistAppState(); });
+
+  // ---- tabs ----
+  const VIEWS = { dashboard: "view-dashboard", batch: "view-batch", workspace: "view-workspace" };
+
+  function switchTab(name) {
+    if (!VIEWS[name]) name = "batch";
+    state.activeTab = name;
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+      const on = btn.dataset.tab === name;
+      btn.classList.toggle("active", on);
+      btn.classList.toggle("text-primary", on);
+      btn.classList.toggle("text-on-surface-variant", !on);
+    });
+    Object.entries(VIEWS).forEach(([key, id]) => {
+      document.getElementById(id).classList.toggle("hidden", key !== name);
+    });
+    if (name === "workspace") {
+      renderRail();
+      updatePreviewForSelected();
+      updateClassifyPane();
+      updateHeader();
+    } else if (name === "dashboard") {
+      renderDashboard();
+    } else {
+      renderBatchTable();
+    }
+    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(el => {
+    el.addEventListener("click", () => switchTab(el.dataset.tab));
+  });
+
+  // ---- backend ----
+  async function classifyViaBackend(entry) {
+    let b64 = entry.base64;
+    if (!b64 && entry.file) {
+      b64 = await fileToBase64(entry.file);
+      entry.base64 = b64;
+    }
+    if (!b64) throw new Error("File content missing");
+
+    const response = await fetch("/api/classify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: entry.name, ext: entry.ext, base64: b64 }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error((data && (data.error || data.message)) || `Server error ${response.status}`);
+    }
+    if (!data || !data.classify) throw new Error("Unexpected server response");
+    return data;
+  }
+
+  // ---- load files ----
+  async function loadFiles(list) {
+    const accepted = list.filter(f => ACCEPTED_EXT.includes(extOf(f.name)));
+    if (!accepted.length) return;
+    const offset = state.files.length;
+
+    for (let i = 0; i < accepted.length; i++) {
+      const f = accepted[i];
+      const entry = {
+        id: `${Date.now()}-${offset + i}-${f.name}`,
+        docketNo: String(offset + i + 1).padStart(3, "0"),
+        file: f,
+        name: f.name,
+        ext: extOf(f.name),
+        size: f.size,
+        status: "pending",
+        result: null,
+        errorMsg: null,
+        cached: false,
+        base64: null,
+        previewHtml: null,
+        previewUrl: null,
+      };
+      state.files.push(entry);
+      fileToBase64(f).then(b64 => {
+        entry.base64 = b64;
+        saveAppState();
+      }).catch(() => {});
+    }
+    saveAppState();
+    renderBatchTable();
+  }
+
+  // ---- process ----
+  async function processFile(entry) {
+    entry.status = "processing";
+    saveAppState();
+    renderAllFor(entry);
+    try {
+      if (!entry.base64 && entry.file) {
+        entry.base64 = await fileToBase64(entry.file);
+      }
+      const record = await classifyViaBackend(entry);
+      entry.status = "done";
+      entry.result = record.classify;
+      entry.cached = record.cached || false;
+      if (record.ingest && record.ingest.markdown) {
+        entry.previewHtml = record.ingest.markdown;
+      }
+    } catch (err) {
+      entry.status = "error";
+      entry.errorMsg = (err && err.message) || String(err);
+    }
+    saveAppState();
+    renderAllFor(entry);
+  }
+
+  function renderAllFor(entry) {
+    renderBatchTable();
+    if (state.activeTab === "workspace") {
+      renderRail();
+      if (state.selectedId === entry.id) {
+        updatePreviewForSelected();
+        updateClassifyPane();
+      }
+    }
+    if (state.activeTab === "dashboard") renderDashboard();
+    updateHeader();
+  }
+
+  async function processAll() {
+    if (state.processing) return;
+    state.processing = true;
+    updateHeader();
+
+    try {
+      const queue = state.files.filter(f => f.status === "pending" || f.status === "error" || f.status === "processing");
+      if (queue.length === 0) return;
+
+      const CONCURRENCY = 3;
+      let queueIdx = 0;
+
+      async function worker() {
+        while (queueIdx < queue.length) {
+          const current = queue[queueIdx++];
+          await processFile(current);
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, () => worker());
+      await Promise.all(workers);
+    } catch (e) {
+      console.error("Batch processing error:", e);
+    } finally {
+      state.processing = false;
+      saveAppState();
+      renderBatchTable();
+      renderRail();
+      renderDashboard();
+      updateHeader();
+    }
+  }
+
+  // ---- batch table ----
+  function filteredFiles() {
+    const q = state.search.trim().toLowerCase();
+    return state.files.filter(f => {
+      if (state.filter !== "all" && f.status !== state.filter) return false;
+      if (q && !f.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+  function statusCell(entry) {
+    if (entry.status === "processing") {
+      return `<div class="flex flex-col gap-1 w-36">
+        <div class="flex justify-between items-center">
+          <span class="font-meta-label text-meta-label text-action-blue flex items-center gap-1">
+            <span class="spin inline-block" style="font-size:12px">⟳</span> Classifying…
+          </span>
+        </div>
+        <div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+          <div class="h-full bg-action-blue w-full relative overflow-hidden rounded-full">
+            <div class="absolute inset-0 shimmer"></div>
+          </div>
+        </div>
+      </div>`;
+    }
+    if (entry.status === "done") {
+      const r = entry.result || {};
+      const conf = r.confidence || "";
+      const confScore = r.confidence_score != null ? Math.round(r.confidence_score) : null;
+      const confColor = conf === "high" ? "text-confidence-high" : conf === "low" ? "text-confidence-low" : "text-confidence-med";
+      const codesDetail = r.allocated_codes_detail || [];
+      const codesPreview = (r.allocated_codes || []).slice(0, 2);
+      const codesChips = codesPreview.map(c => {
+        const d = codesDetail.find(x => x.code === c);
+        const color = d ? rankColor(d.rank) : "#717786";
+        return `<span class="px-1.5 py-0.5 rounded text-white" style="background:${color};font-size:10px">${escHtml(c)}</span>`;
+      }).join(" ");
+      return `<div class="flex flex-col gap-0.5">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-confidence-high flex-shrink-0"></span>
+          <span class="font-meta-label text-meta-label ${confColor} uppercase">${escHtml(conf)}${confScore != null ? " · " + confScore + "%" : ""}</span>
+          ${entry.cached ? '<span class="font-meta-label text-meta-label text-on-surface-variant ml-1" title="Served from cache">⚡cached</span>' : ""}
+        </div>
+        ${codesChips ? `<span class="font-docket-data text-docket-data text-on-surface-variant flex items-center gap-1 flex-wrap">${codesChips}${(r.allocated_codes||[]).length > 2 ? " +" + ((r.allocated_codes||[]).length - 2) + " more" : ""}</span>` : ""}
+      </div>`;
+    }
+    if (entry.status === "error") {
+      return `<div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-confidence-low flex-shrink-0"></span>
+        <span class="font-meta-label text-meta-label text-confidence-low" title="${escHtml(entry.errorMsg)}">Error</span>
+      </div>`;
+    }
+    return `<div class="flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-outline-variant flex-shrink-0"></span>
+      <span class="font-meta-label text-meta-label text-on-surface-variant">Pending</span>
+    </div>`;
+  }
+
+  function actionCell(entry) {
+    if (entry.status === "processing") {
+      return `<button class="font-button-label text-button-label px-3 py-1 rounded-DEFAULT border border-glass-stroke text-on-surface-variant text-xs opacity-50 cursor-not-allowed" style="border-color:rgba(255,255,255,0.55);" disabled>Please wait…</button>`;
+    }
+    if (entry.status === "done") {
+      return `<button data-goto="${entry.id}" class="btn-goto inline-block font-button-label text-button-label px-3 py-1 rounded-DEFAULT bg-action-blue text-on-primary hover:opacity-90 transition-opacity text-xs font-medium shadow-sm">Review in Workspace →</button>`;
+    }
+    if (entry.status === "error") {
+      return `<button data-retry="${entry.id}" class="btn-retry font-button-label text-button-label px-3 py-1 rounded-DEFAULT border border-confidence-low bg-error-container text-on-error-container hover:bg-confidence-low hover:text-white transition-colors text-xs">Retry</button>`;
+    }
+    return `<div class="flex items-center gap-2 justify-end">
+      <button data-single="${entry.id}" class="btn-single font-button-label text-button-label px-3 py-1 rounded-DEFAULT border border-glass-stroke hover:bg-surface-container-low transition-colors text-on-surface text-xs" style="border-color:rgba(255,255,255,0.55);">Classify</button>
+      <button data-goto="${entry.id}" class="btn-goto font-button-label text-button-label px-2 py-1 rounded-DEFAULT border border-glass-stroke hover:bg-surface-container-low transition-colors text-on-surface text-xs" style="border-color:rgba(255,255,255,0.55);">Open →</button>
+    </div>`;
+  }
+
+  function renderRow(entry) {
+    const existing = document.getElementById(`row-${entry.id}`);
+    if (existing) {
+      const statusEl = document.getElementById(`status-${entry.id}`);
+      const actionEl = document.getElementById(`action-${entry.id}`);
+      if (statusEl) statusEl.innerHTML = statusCell(entry);
+      if (actionEl) actionEl.innerHTML = actionCell(entry);
+      return;
+    }
+    const tbody = document.getElementById("files-tbody");
+    const emptyRow = document.getElementById("empty-row");
+    if (emptyRow) emptyRow.remove();
+    const html = `<tr id="row-${entry.id}" class="hover:bg-surface-container-low transition-colors">
+      <td class="py-3 px-container-padding-x">
+        <div class="font-docket-data text-docket-data text-slate-ink">${escHtml(entry.docketNo)}</div>
+      </td>
+      <td class="py-3 px-container-padding-x">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-outline-variant text-sm">description</span>
+          <span class="font-body-dense text-body-dense font-medium" title="${escHtml(entry.name)}">${escHtml(entry.name.length > 40 ? entry.name.slice(0, 38) + "…" : entry.name)}</span>
+        </div>
+      </td>
+      <td class="py-3 px-container-padding-x">
+        <span class="font-meta-label text-meta-label bg-surface-variant text-on-surface-variant px-2 py-1 rounded-full uppercase">${escHtml(entry.ext)}</span>
+      </td>
+      <td class="py-3 px-container-padding-x">
+        <span class="font-reasoning-mono text-reasoning-mono">${fmtSize(entry.size)}</span>
+      </td>
+      <td class="py-3 px-container-padding-x" id="status-${entry.id}">
+        ${statusCell(entry)}
+      </td>
+      <td class="py-3 px-container-padding-x text-right" id="action-${entry.id}">
+        ${actionCell(entry)}
+      </td>
+    </tr>`;
+    tbody.insertAdjacentHTML("beforeend", html);
+  }
+
+  function renderBatchTable() {
+    const tbody = document.getElementById("files-tbody");
+    tbody.innerHTML = "";
+    const filtered = filteredFiles();
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr id="empty-row"><td colspan="6" class="py-12 text-center font-body-dense text-body-dense text-on-surface-variant">${state.files.length === 0 ? 'No files loaded yet. Drop files above or click "Open Case Folder".' : "No files match this filter."}</td></tr>`;
+    } else {
+      filtered.forEach(entry => renderRow(entry));
+    }
+    updateHeader();
+  }
+
+  function updateHeader() {
+    const total = state.files.length;
+    const done = state.files.filter(f => f.status === "done").length;
+    const pending = state.files.filter(f => f.status === "pending").length;
+    const errored = state.files.filter(f => f.status === "error").length;
+    const processing = state.files.filter(f => f.status === "processing").length;
+
+    // batch badge
+    const badge = document.getElementById("badge-count");
+    const clearBtn = document.getElementById("btn-clear-files");
+    if (badge && clearBtn) {
+      if (total > 0) {
+        badge.textContent = `${total} file${total !== 1 ? "s" : ""}`;
+        badge.classList.remove("hidden");
+        clearBtn.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    // stats
+    const statsWrap = document.getElementById("progress-stats");
+    if (statsWrap && total > 0) {
+      statsWrap.classList.remove("hidden");
+      document.getElementById("stat-done").textContent = `✓ ${done} done`;
+      document.getElementById("stat-pending").textContent = `${pending + processing} remaining`;
+      document.getElementById("stat-error").textContent = errored > 0 ? `✗ ${errored} failed` : "";
+    } else if (statsWrap) {
+      statsWrap.classList.add("hidden");
+    }
+
+    // progress bar
+    const pbWrap = document.getElementById("progress-bar-wrap");
+    const pbFill = document.getElementById("progress-bar-fill");
+    if (pbWrap && total > 0) {
+      pbWrap.classList.remove("hidden");
+      pbFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    } else if (pbWrap) {
+      pbWrap.classList.add("hidden");
+    }
+
+    // header buttons
+    const canProcess = total > 0 && (pending > 0 || errored > 0) && !state.processing;
+    const canDownload = done > 0;
+    document.getElementById("btn-process-all").disabled = !canProcess;
+    document.getElementById("btn-download").disabled = !canDownload;
+
+    // workspace buttons
+    const classifyAllBtn = document.getElementById("btn-classify-all");
+    if (classifyAllBtn) {
+      classifyAllBtn.disabled = !canProcess;
+      classifyAllBtn.textContent = state.processing ? "Processing…" : "Process All";
+    }
+    const f = state.files.find(f => f.id === state.selectedId);
+    const classifySelBtn = document.getElementById("btn-classify-selected");
+    if (classifySelBtn && f && (f.status === "pending" || f.status === "error")) {
+      classifySelBtn.classList.remove("hidden");
+      classifySelBtn.disabled = state.processing;
+    } else if (classifySelBtn) {
+      classifySelBtn.classList.add("hidden");
+    }
+  }
+
+  function openInWorkspace(id) {
+    state.selectedId = id;
+    saveAppState();
+    switchTab("workspace");
+  }
+
+  // batch table event delegation
+  document.getElementById("files-tbody").addEventListener("click", e => {
+    const target = e.target.closest("button[data-retry], button[data-single], button[data-goto]");
+    if (!target || state.processing) return;
+    if (target.dataset.retry) {
+      const entry = state.files.find(f => f.id === target.dataset.retry);
+      if (entry) processFile(entry);
+    } else if (target.dataset.single) {
+      const entry = state.files.find(f => f.id === target.dataset.single);
+      if (entry) processFile(entry);
+    } else if (target.dataset.goto) {
+      openInWorkspace(target.dataset.goto);
+    }
+  });
+
+  // ---- drag/drop ----
+  const dropzone = document.getElementById("dropzone");
+
+  function readEntryRecursive(entry) {
+    return new Promise(resolve => {
+      if (entry.isFile) {
+        entry.file(f => resolve([f]), () => resolve([]));
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const all = [];
+        const readBatch = () => {
+          reader.readEntries(async entries => {
+            if (!entries.length) { resolve(all); return; }
+            for (const child of entries) all.push(...(await readEntryRecursive(child)));
+            readBatch();
+          }, () => resolve(all));
+        };
+        readBatch();
+      } else { resolve([]); }
+    });
+  }
+
+  async function handleDrop(e) {
+    e.preventDefault();
+    dropzone.classList.remove("drag-active");
+    const items = e.dataTransfer && e.dataTransfer.items;
+    if (items && items.length && items[0].webkitGetAsEntry) {
+      const entries = Array.from(items).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+      const nested = await Promise.all(entries.map(readEntryRecursive));
+      loadFiles(nested.flat());
+    } else {
+      loadFiles(Array.from((e.dataTransfer && e.dataTransfer.files) || []));
+    }
+  }
+
+  dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag-active"); });
+  dropzone.addEventListener("dragleave", e => { if (e.target === dropzone || !dropzone.contains(e.relatedTarget)) dropzone.classList.remove("drag-active"); });
+  dropzone.addEventListener("drop", handleDrop);
+
+  document.addEventListener("dragover", e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
+  document.addEventListener("drop", e => {
+    if (e.target === dropzone || dropzone.contains(e.target)) return;
+    handleDrop(e);
+  });
+
+  // ---- file inputs ----
+  const folderInput = document.getElementById("folder-input");
+  const singleInput = document.getElementById("single-input");
+
+  document.getElementById("btn-choose-files").addEventListener("click", () => folderInput.click());
+  document.getElementById("btn-choose-files-single").addEventListener("click", () => singleInput.click());
+  folderInput.addEventListener("change", e => loadFiles(Array.from(e.target.files || [])));
+  singleInput.addEventListener("change", e => loadFiles(Array.from(e.target.files || [])));
+
+  // ---- header buttons ----
+  document.getElementById("btn-process-all").addEventListener("click", processAll);
+
+  document.getElementById("btn-clear-files").addEventListener("click", () => {
+    state.files = [];
+    state.processing = false;
+    state.selectedId = null;
+    state.confirmed = new Set();
+    state.rejected = new Set();
+    sessionStorage.removeItem("acrn_files");
+    renderBatchTable();
+    renderRail();
+    updatePreviewForSelected();
+    updateClassifyPane();
+    renderDashboard();
+  });
+
+  function downloadJSON(filename, payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportResults() {
+    const payload = {
+      summary: {
+        generated_at_utc: new Date().toISOString(),
+        total_files: state.files.length,
+        processed: state.files.filter(f => f.status === "done").length,
+        failed: state.files.filter(f => f.status === "error").length,
+        pending: state.files.filter(f => f.status === "pending").length,
+        confirmed: state.confirmed.size,
+        rejected: state.rejected.size,
+      },
+      results: state.files.map(f => ({
+        docket_no: f.docketNo,
+        source_name: f.name,
+        file_type: f.ext,
+        status: f.status,
+        confirmed: state.confirmed.has(f.id),
+        rejected: state.rejected.has(f.id),
+        cached: f.cached,
+        classify: f.result || null,
+        error: f.errorMsg || null,
+      })),
+    };
+    downloadJSON("acrn_results.json", payload);
+  }
+
+  document.getElementById("btn-download").addEventListener("click", exportResults);
+  document.getElementById("btn-export-report").addEventListener("click", exportResults);
+
+  document.getElementById("btn-clear-cache").addEventListener("click", async () => {
+    try {
+      const resp = await fetch("/api/cache/clear", { method: "POST" });
+      const data = await resp.json().catch(() => null);
+      const deleted = (data && data.deleted) || 0;
+      alert(`Cache cleared. ${deleted} cached classification(s) removed.`);
+    } catch (e) {
+      alert("Failed to clear cache: " + (e && e.message ? e.message : e));
+    }
+  });
+
+  // header search filters both the batch table and the workspace rail
+  document.getElementById("header-search").addEventListener("input", e => {
+    state.search = e.target.value;
+    renderBatchTable();
+    renderRail();
+  });
+  // ---- workspace: rail ----
+  function statusDot(status) {
+    const colors = { done: "#30d158", error: "#ff3b30", processing: "#0a84ff", pending: "#c0c6d6" };
+    const color = colors[status] || colors.pending;
+    if (status === "processing") return `<span class="spin inline-block" style="font-size:10px;color:${color}">⟳</span>`;
+    return `<span style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block;flex-shrink:0;"></span>`;
+  }
+
+  function renderRail() {
+    const list = document.getElementById("rail-list");
+    const filtered = filteredFiles();
+
+    if (state.files.length === 0) {
+      list.innerHTML = `<div class="p-6 text-center font-body-dense text-body-dense text-on-surface-variant" id="rail-empty">
+        <span class="material-symbols-outlined text-3xl text-outline-variant block mb-2">inbox</span>
+        No files loaded.<br/><button data-tab="batch" class="text-action-blue hover:underline">Go to Batch Import →</button>
+      </div>`;
+      document.getElementById("rail-count").textContent = "No files loaded";
+      return;
+    }
+
+    document.getElementById("rail-count").textContent = `${state.files.length} file${state.files.length !== 1 ? "s" : ""} · ${state.files.filter(f => f.status === "done").length} classified`;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="p-6 text-center font-body-dense text-body-dense text-on-surface-variant">No files match this filter.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(f => {
+      const isActive = f.id === state.selectedId;
+      const r = f.result;
+      const topCode = r && r.allocated_codes && r.allocated_codes[0] ? r.allocated_codes[0] : null;
+      const topCodeDetail = r && r.allocated_codes_detail && r.allocated_codes_detail[0];
+      const topCodeColor = topCodeDetail ? rankColor(topCodeDetail.rank) : "#005ab3";
+      const conf = r && r.confidence ? r.confidence : null;
+      const confColor = conf === "high" ? "#30d158" : conf === "low" ? "#ff3b30" : "#ff9500";
+      const isConfirmed = state.confirmed.has(f.id);
+      const isRejected = state.rejected.has(f.id);
+      return `<div class="p-3 border-b cursor-pointer transition-colors ${isActive ? "active-rail-item" : "hover:bg-surface-container-high"}"
+        style="border-color:rgba(255,255,255,0.55);${isActive ? "" : "border-left:3px solid transparent;"}"
+        data-select="${f.id}">
+        <div class="flex justify-between items-start mb-1">
+          <span class="font-meta-label text-meta-label text-on-surface-variant">No. ${escHtml(f.docketNo)}</span>
+          <span class="flex items-center gap-1">${statusDot(f.status)}</span>
+        </div>
+        <p class="font-body-dense text-body-dense font-medium truncate" title="${escHtml(f.name)}">${escHtml(f.name)}</p>
+        <div class="flex gap-1 flex-wrap mt-1">
+          ${topCode ? `<span class="font-meta-label text-meta-label px-2 py-0.5 rounded-full text-white text-xs" style="background:${topCodeColor}">${escHtml(topCode)}</span>` : ""}
+          ${conf ? `<span class="font-meta-label text-meta-label px-2 py-0.5 rounded-full text-xs font-bold" style="background:${confColor}22;color:${confColor}">${conf.toUpperCase()}</span>` : ""}
+          ${isConfirmed ? `<span class="font-meta-label text-meta-label px-2 py-0.5 rounded-full bg-confidence-high/20 text-confidence-high text-xs">✓ Confirmed</span>` : ""}
+          ${isRejected ? `<span class="font-meta-label text-meta-label px-2 py-0.5 rounded-full bg-confidence-low/20 text-confidence-low text-xs">✗ Rejected</span>` : ""}
+          ${f.status === "error" ? `<span class="font-meta-label text-meta-label px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-xs">Error</span>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("rail-list").addEventListener("click", e => {
+    const el = e.target.closest("[data-select]");
+    if (!el) return;
+    state.selectedId = el.dataset.select;
+    saveAppState();
+    renderRail();
+    updatePreviewForSelected();
+    updateClassifyPane();
+  });
+
+  // ---- workspace: preview ----
+  function updatePreviewForSelected() {
+    const f = state.files.find(f => f.id === state.selectedId) || null;
+    const area = document.getElementById("preview-area");
+    const titleEl = document.getElementById("preview-title");
+    const metaEl = document.getElementById("preview-meta");
+    const classifyBtn = document.getElementById("btn-classify-selected");
+
+    if (!f) {
+      titleEl.textContent = "Source Document";
+      metaEl.textContent = "Select a file from the index";
+      classifyBtn.classList.add("hidden");
+      area.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-4">
+        <span class="material-symbols-outlined text-5xl text-outline-variant">description</span>
+        <p class="font-body-dense text-body-dense text-on-surface-variant max-w-sm">Select a file from the Exhibit Index to preview it here.</p>
+        <button data-tab="batch" class="font-button-label text-button-label px-4 py-2 rounded-lg bg-action-blue text-white hover:opacity-90 transition-opacity shadow-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">upload_file</span> Import Files First
+        </button>
+      </div>`;
+      return;
+    }
+
+    titleEl.textContent = f.name.length > 50 ? f.name.slice(0, 48) + "…" : f.name;
+    metaEl.textContent = `No. ${f.docketNo} · ${f.ext.toUpperCase()} · ${fmtSize(f.size)} · ${f.status.toUpperCase()}`;
+
+    if (f.status === "pending" || f.status === "error") {
+      classifyBtn.classList.remove("hidden");
+      classifyBtn.disabled = state.processing;
+    } else {
+      classifyBtn.classList.add("hidden");
+    }
+
+    if (f.status === "processing") {
+      area.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-4">
+        <span class="spin text-4xl text-action-blue" style="font-size:48px;color:#0a84ff">⟳</span>
+        <p class="font-body-dense text-body-dense text-on-surface-variant">Classifying <strong>${escHtml(f.name)}</strong>…</p>
+        <p class="font-meta-label text-meta-label text-outline-variant">Running validation → ingestion → preprocessing → classification</p>
+      </div>`;
+      return;
+    }
+
+    // PDF preview via Blob URL or Base64
+    if (f.ext === "pdf") {
+      let previewUrl = f.previewUrl;
+      if (!previewUrl && f.file) {
+        try {
+          previewUrl = URL.createObjectURL(f.file);
+          f.previewUrl = previewUrl;
+        } catch (e) {}
+      }
+      if (!previewUrl && f.base64) {
+        previewUrl = base64ToBlobUrl(f.base64, "application/pdf");
+        f.previewUrl = previewUrl;
+      }
+      if (previewUrl) {
+        area.innerHTML = `<iframe title="pdf-preview" src="${previewUrl}" class="w-full h-full border-0"></iframe>`;
+        return;
+      }
+      if (f.previewHtml) {
+        area.innerHTML = `<div class="w-full h-full overflow-y-auto bg-white p-8 max-w-3xl shadow-sm border rounded acrn-reasoning" style="border-color:rgba(255,255,255,0.55);">${renderMarkdown(f.previewHtml)}</div>`;
+        return;
+      }
+    }
+
+    if ((f.ext === "html" || f.ext === "htm") && f.previewHtml) {
+      const doc = `<!DOCTYPE html><html><head><style>body{font-family:system-ui,sans-serif;padding:20px;max-width:900px;margin:0 auto}</style></head><body>${f.previewHtml}</body></html>`;
+      area.innerHTML = `<iframe title="html-preview" class="w-full h-full border-0 bg-white" srcdoc="${escHtml(doc)}"></iframe>`;
+      return;
+    }
+
+    if (f.ext === "docx" && f.previewHtml) {
+      area.innerHTML = `<div class="w-full h-full overflow-y-auto bg-white p-8 max-w-3xl shadow-sm border rounded" style="border-color:rgba(255,255,255,0.55);">${f.previewHtml}</div>`;
+      return;
+    }
+
+    // Generic / no preview fallback
+    area.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-3">
+      <span class="material-symbols-outlined text-5xl text-outline-variant">description</span>
+      <p class="font-headline-md text-headline-md text-slate-ink">${escHtml(f.name)}</p>
+      <p class="font-meta-label text-meta-label text-on-surface-variant uppercase">${f.ext} · ${fmtSize(f.size)}</p>
+      ${f.status === "error" ? `<div class="bg-error-container text-on-error-container rounded-lg p-4 max-w-sm font-body-dense text-body-dense text-left"><strong>Error:</strong> ${escHtml(f.errorMsg)}</div>` : ""}
+      ${f.status === "pending" ? `<p class="font-body-dense text-body-dense text-on-surface-variant">Click "Classify" to process this file.</p>` : ""}
+      ${f.status === "done" ? `<p class="font-body-dense text-body-dense text-confidence-high">✓ Classified successfully.</p>` : ""}
+    </div>`;
+  }
+// ---- workspace: classify pane ----
+  function updateClassifyPane() {
+    const f = state.files.find(f => f.id === state.selectedId) || null;
+    const pane = document.getElementById("classify-pane");
+    const confirmBtn = document.getElementById("btn-confirm");
+    const rejectBtn = document.getElementById("btn-reject");
+
+    if (!f) {
+      pane.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-3 text-on-surface-variant">
+        <span class="material-symbols-outlined text-4xl text-outline-variant">gavel</span>
+        <p class="font-body-dense text-body-dense max-w-xs">Classification results will appear here after processing.</p>
+      </div>`;
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+      return;
+    }
+
+    if (f.status === "pending") {
+      pane.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-3 text-on-surface-variant">
+        <span class="material-symbols-outlined text-4xl text-outline-variant">schedule</span>
+        <p class="font-body-dense text-body-dense">Not yet processed.</p>
+        <button class="font-button-label text-button-label px-4 py-2 rounded-DEFAULT bg-action-blue text-white hover:opacity-90 transition-opacity shadow-sm" id="btn-classify-pane">Classify Now</button>
+      </div>`;
+      document.getElementById("btn-classify-pane").onclick = () => processFile(f);
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+      return;
+    }
+
+    if (f.status === "processing") {
+      pane.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center gap-3">
+        <span class="spin text-3xl text-action-blue">⟳</span>
+        <p class="font-body-dense text-body-dense text-on-surface-variant">Classifying…</p>
+      </div>`;
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+      return;
+    }
+
+    if (f.status === "error") {
+      pane.innerHTML = `<div class="flex flex-col gap-4">
+        <div class="bg-error-container text-on-error-container rounded-lg p-4 font-body-dense text-body-dense">
+          <strong>Classification Failed</strong><br>${escHtml(f.errorMsg)}
+        </div>
+        <button id="btn-retry-pane" class="font-button-label text-button-label px-4 py-2 rounded-DEFAULT border hover:bg-surface-variant transition-colors text-sm" style="border-color:rgba(255,255,255,0.55);">⟳ Retry</button>
+      </div>`;
+      document.getElementById("btn-retry-pane").onclick = () => processFile(f);
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+      return;
+    }
+
+    // done
+    const r = f.result || {};
+    const codes = r.allocated_codes || [];
+    const codesDetail = r.allocated_codes_detail || [];
+    const cats = r.allocated_categories || [];
+    const reasons = r.exclusion_reasons || [];
+    const conf = r.confidence || "medium";
+    const confScore = r.confidence_score != null ? Math.round(r.confidence_score) : null;
+    const confColor = conf === "high" ? "#30d158" : conf === "low" ? "#ff3b30" : "#ff9500";
+    const confBg = conf === "high" ? "rgba(48,209,88,0.08)" : conf === "low" ? "rgba(255,59,48,0.08)" : "rgba(255,149,0,0.08)";
+    const reasoningText = r.reasoning || r.reason || r.rationale || "";
+    const isConfirmed = state.confirmed.has(f.id);
+    const isRejected = state.rejected.has(f.id);
+
+    pane.innerHTML = `<div class="flex flex-col gap-4">
+      <!-- Confidence stamp -->
+      <div class="flex justify-center py-4">
+        <div class="border-4 rounded-lg inline-block transform -rotate-2 shadow-sm px-8 py-4" style="border-color:${confColor};background:${confBg}">
+          <div class="font-stamp-main text-2xl leading-none text-center font-bold uppercase tracking-tighter" style="color:${confColor}">${conf.toUpperCase()} CONFIDENCE</div>
+          ${confScore != null ? `<div class="font-stamp-sub text-sm leading-none text-center mt-2 font-bold" style="color:${confColor}">MATCH SCORE: ${confScore}%</div>` : ""}
+        </div>
+      </div>
+
+      ${f.cached ? `<div class="font-meta-label text-meta-label text-center text-on-surface-variant">⚡ Served from cache</div>` : ""}
+      ${r.classification_stage ? `<div class="font-meta-label text-meta-label text-center text-on-surface-variant">Stage: ${escHtml(r.classification_stage)}</div>` : ""}
+
+      <!-- Codes -->
+      <div>
+        <div class="font-meta-label text-meta-label text-on-surface-variant uppercase mb-2">Allocated Legal Codes</div>
+        <div class="flex flex-wrap gap-2">
+          ${codes.length ? renderCodeChips(codesDetail, codes) : `<span class="font-body-dense text-body-dense text-on-surface-variant">None</span>`}
+        </div>
+        ${codesDetail.length ? `<div class="flex flex-wrap gap-3 mt-2">
+          ${Object.entries(RANK_COLORS).map(([rank, color]) => `
+            <span class="flex items-center gap-1 font-meta-label text-meta-label text-on-surface-variant" style="font-size:10px">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${color}"></span>${rank.toUpperCase()}
+            </span>`).join("")}
+          <span class="flex items-center gap-1 font-meta-label text-meta-label text-on-surface-variant" style="font-size:10px">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${RANK_FALLBACK_COLOR}"></span>QUINARY+/UNRANKED
+          </span>
+        </div>` : ""}
+      </div>
+
+      <!-- Categories -->
+      ${cats.length ? `<div>
+        <div class="font-meta-label text-meta-label text-on-surface-variant uppercase mb-2">Categories</div>
+        <div class="flex flex-wrap gap-1">
+          ${cats.map(c => `<span class="px-2 py-1 rounded-full text-xs font-medium" style="background:rgba(94,92,230,0.10);color:#5e5ce6">${escHtml(c)}</span>`).join("")}
+        </div>
+      </div>` : ""}
+
+      <!-- Exclusion reasons -->
+      ${reasons.length ? `<div class="bg-error-container rounded-lg p-3">
+        <div class="font-meta-label text-meta-label text-on-error-container uppercase mb-2">Exclusion Reasons</div>
+        <ul class="list-disc list-inside font-body-dense text-body-dense text-on-error-container space-y-1">
+          ${reasons.map(r2 => `<li>${escHtml(r2)}</li>`).join("")}
+        </ul>
+      </div>` : ""}
+
+      <hr style="border-color:rgba(255,255,255,0.55);"/>
+
+      <!-- Reasoning -->
+      ${reasoningText ? `<div class="mt-2">
+        <div class="flex items-center gap-1.5 mb-2">
+          <span class="material-symbols-outlined text-primary text-sm">psychology</span>
+          <span class="font-meta-label text-meta-label text-slate-ink uppercase font-bold tracking-wider">Reasoning &amp; Rationale</span>
+        </div>
+        <div class="acrn-reasoning">${renderMarkdown(reasoningText)}</div>
+      </div>` : ""}
+
+      <!-- Status indicator -->
+      ${isConfirmed ? `<div class="bg-confidence-high/10 rounded-lg p-3 text-center font-button-label text-button-label text-confidence-high">✓ Classification Confirmed</div>` : ""}
+      ${isRejected ? `<div class="bg-confidence-low/10 rounded-lg p-3 text-center font-button-label text-button-label text-confidence-low">✗ Classification Rejected</div>` : ""}
+    </div>`;
+
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.onclick = () => {
+        state.confirmed.add(f.id); state.rejected.delete(f.id);
+        saveAppState(); updateClassifyPane(); renderRail();
+      };
+    }
+    if (rejectBtn) {
+      rejectBtn.disabled = false;
+      rejectBtn.onclick = () => {
+        state.rejected.add(f.id); state.confirmed.delete(f.id);
+        saveAppState(); updateClassifyPane(); renderRail();
+      };
+    }
+  }
+
+  // ---- workspace: panel resizing & expansion ----
+  function setClassifyWidth(px) {
+    const min = 260;
+    const max = Math.min(850, window.innerWidth - 320);
+    const clamped = Math.max(min, Math.min(max, px));
+    state.classifyWidth = clamped;
+
+    const panel = document.getElementById("aside-classify");
+    if (panel) panel.style.width = clamped + "px";
+
+    const icon = document.getElementById("icon-toggle-classify");
+    if (icon) icon.textContent = clamped > 420 ? "close_fullscreen" : "open_in_full";
+    state.classifyExpanded = clamped > 420;
+  }
+
+  function setupResizer() {
+    const resizer = document.getElementById("resizer-classify");
+    const toggleBtn = document.getElementById("btn-toggle-classify");
+    let dragging = false;
+    let startX = 0;
+    let startWidth = 320;
+
+    function panelTransitionClass(disabled) {
+      const panel = document.getElementById("aside-classify");
+      if (panel) panel.classList.toggle("no-transition", disabled);
+    }
+
+    if (resizer) {
+      resizer.addEventListener("mousedown", e => {
+        dragging = true;
+        startX = e.clientX;
+        const panel = document.getElementById("aside-classify");
+        startWidth = panel ? panel.getBoundingClientRect().width : state.classifyWidth;
+        document.body.style.userSelect = "none";
+        document.body.style.cursor = "col-resize";
+        panelTransitionClass(true);
+      });
+
+      document.addEventListener("mousemove", e => {
+        if (!dragging) return;
+        const deltaX = startX - e.clientX;
+        setClassifyWidth(startWidth + deltaX);
+      });
+
+      document.addEventListener("mouseup", () => {
+        if (dragging) {
+          dragging = false;
+          document.body.style.userSelect = "";
+          document.body.style.cursor = "";
+          panelTransitionClass(false);
+        }
+      });
+
+      resizer.addEventListener("dblclick", () => setClassifyWidth(320));
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        if (state.classifyExpanded) {
+          setClassifyWidth(320);
+        } else {
+          setClassifyWidth(580);
+        }
+      });
+    }
+  }
+
+  // ---- filter chips ----
+  document.getElementById("filter-chips").addEventListener("click", e => {
+    const chip = e.target.closest(".filter-chip");
+    if (!chip) return;
+    state.filter = chip.dataset.filter;
+    document.querySelectorAll(".filter-chip").forEach(c => {
+      c.className = state.filter === c.dataset.filter
+        ? "filter-chip px-3 py-1 rounded-full text-xs font-medium border border-secondary/20 bg-secondary-fixed text-on-secondary-fixed"
+        : "filter-chip px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-xs font-medium hover:bg-surface-dim transition-colors";
+    });
+    renderRail();
+  });
+
+  document.getElementById("search-input").addEventListener("input", e => {
+    state.search = e.target.value;
+    renderRail();
+  });
+
+  // ---- workspace classify buttons ----
+  document.getElementById("btn-classify-selected").addEventListener("click", () => {
+    const f = state.files.find(f => f.id === state.selectedId);
+    if (f && !state.processing) processFile(f);
+  });
+  document.getElementById("btn-classify-all").addEventListener("click", processAll);
+// ---- dashboard ----
+  function renderDashboard() {
+    const files = state.files;
+    const total = files.length;
+    const done = files.filter(f => f.status === "done");
+    const pct = total ? Math.round((done.length / total) * 100) : 0;
+    const high = done.filter(f => f.result && f.result.confidence === "high").length;
+
+    document.getElementById("dash-total").textContent = total;
+    document.getElementById("dash-pct").textContent = pct + "%";
+    document.getElementById("dash-pct-bar").style.width = pct + "%";
+    document.getElementById("dash-high").textContent = high;
+
+    // confidence distribution
+    const confCounts = { high: 0, medium: 0, low: 0 };
+    done.forEach(f => {
+      const c = (f.result && f.result.confidence) || "medium";
+      if (confCounts[c] != null) confCounts[c]++;
+    });
+    const base = done.length || 1;
+    document.getElementById("dash-conf-high-cnt").textContent = confCounts.high;
+    document.getElementById("dash-conf-med-cnt").textContent = confCounts.medium;
+    document.getElementById("dash-conf-low-cnt").textContent = confCounts.low;
+    document.getElementById("dash-conf-high-bar").style.width = Math.round((confCounts.high / base) * 100) + "%";
+    document.getElementById("dash-conf-med-bar").style.width = Math.round((confCounts.medium / base) * 100) + "%";
+    document.getElementById("dash-conf-low-bar").style.width = Math.round((confCounts.low / base) * 100) + "%";
+
+    // code distribution (donut + legend)
+    const codeCounts = {};
+    done.forEach(f => ((f.result && f.result.allocated_codes) || []).forEach(c => {
+      codeCounts[c] = (codeCounts[c] || 0) + 1;
+    }));
+    const codesEl = document.getElementById("dash-codes");
+    const top = Object.entries(codeCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    if (top.length === 0) {
+      codesEl.innerHTML = `<div class="text-center py-10 text-on-surface-variant font-body-dense text-body-dense">Classify documents to populate the code distribution.</div>`;
+    } else {
+      const colors = ["#0a84ff", "#4a47d2", "#9a4100", "#e4e2e4"];
+      const totalCount = Object.values(codeCounts).reduce((s, n) => s + n, 0);
+      let acc = 0;
+      const stops = top.map(([code, n], i) => {
+        const pct = (n / totalCount) * 100;
+        const from = acc; acc += pct;
+        return `${colors[i % 4]} ${from.toFixed(1)}% ${acc.toFixed(1)}%`;
+      });
+      const others = totalCount - top.reduce((s, t) => s + t[1], 0);
+      if (others > 0) {
+        const from = acc; acc += (others / totalCount) * 100;
+        stops.push(`#c0c6d6 ${from.toFixed(1)}% ${acc.toFixed(1)}%`);
+      }
+      codesEl.innerHTML = `
+        <div class="relative w-48 h-48 rounded-full border-[16px] border-surface-variant shadow-inner" style="background:conic-gradient(${stops.join(", ")});">
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="font-headline-md text-headline-md font-bold text-slate-ink">${totalCount}</span>
+            <span class="font-meta-label text-meta-label text-outline">Codes Assigned</span>
+          </div>
+        </div>
+        <div class="space-y-3">
+          ${top.map(([code, n], i) => `
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded-sm shadow-sm" style="background:${colors[i % 4]}"></div>
+              <div class="flex flex-col">
+                <span class="font-docket-data text-docket-data text-slate-ink">${escHtml(code)}</span>
+                <span class="font-meta-label text-meta-label text-outline">${Math.round((n / totalCount) * 100)}% (${n})</span>
+              </div>
+            </div>`).join("")}
+          ${others > 0 ? `
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded-sm bg-outline-variant shadow-sm border"></div>
+              <div class="flex flex-col">
+                <span class="font-docket-data text-docket-data text-slate-ink">OTHER</span>
+                <span class="font-meta-label text-meta-label text-outline">${Math.round((others / totalCount) * 100)}% (${others})</span>
+              </div>
+            </div>` : ""}
+        </div>`;
+    }
+
+    // recent classifications
+    const tbody = document.getElementById("dash-recent-tbody");
+    const recent = done.slice(-8).reverse();
+    if (recent.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-on-surface-variant">No classifications yet — upload and process files in the Batch Import tab.</td></tr>`;
+    } else {
+      tbody.innerHTML = recent.map(f => {
+        const r = f.result || {};
+        const codes = r.allocated_codes || [];
+        const code = codes[0] || "—";
+        const score = r.confidence_score != null ? Math.round(r.confidence_score) : null;
+      const conf = r.confidence || "low";
+      const color = conf === "high" ? "#30d158" : (conf === "medium" || conf === "mid") ? "#ff9500" : "#ff3b30";
+        return `<tr class="border-b border-glass-stroke/50 hover:bg-surface-variant/30 transition-colors cursor-pointer" data-doc="${f.id}">
+          <td class="p-3 text-slate-ink">${escHtml("No. " + f.docketNo)}</td>
+          <td class="p-3 text-on-surface-variant max-w-[240px] truncate">${escHtml(f.name)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-surface-variant border border-glass-stroke text-on-surface-variant">${escHtml(code)}</span></td>
+          <td class="p-3">
+            <div class="flex items-center gap-2">
+              <div class="w-16 h-1.5 rounded-full bg-surface-variant overflow-hidden"><div class="h-full rounded-full" style="width:${score || 0}%;background:${color}"></div></div>
+              <span style="color:${color}">${score != null ? score + "%" : "—"}</span>
+            </div>
+          </td>
+          <td class="p-3 text-right"><span class="material-symbols-outlined text-sm text-outline hover:text-primary transition-colors">visibility</span></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+
+  // dashboard recent rows open the workspace on the selected file
+  document.getElementById("dash-recent-tbody").addEventListener("click", e => {
+    const row = e.target.closest("[data-doc]");
+    if (row) openInWorkspace(row.dataset.doc);
+  });
+
+  // backend server cache stats for the dashboard
+  async function loadDashboardStats() {
+    try {
+      const resp = await fetch("/api/dashboard");
+      const data = await resp.json().catch(() => null);
+      if (!data || data.error) return;
+      document.getElementById("dash-cache-entries").textContent = data.cache_entries != null ? data.cache_entries : "—";
+      const top = (data.top_codes || [])[0];
+      document.getElementById("dash-cache-top").textContent = top ? `${top.code} (${top.count})` : "—";
+    } catch (e) {}
+  }
+
+  // ---- init ----
+  function init() {
+    setupResizer();
+    loadAppState();
+    loadDashboardStats();
+
+    const hash = (window.location.hash || "").replace("#", "");
+    const initial = VIEWS[hash] ? hash : "batch";
+    switchTab(initial);
+
+    renderBatchTable();
+    renderRail();
+    updatePreviewForSelected();
+    updateClassifyPane();
+    updateHeader();
+    renderDashboard();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
